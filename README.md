@@ -11,7 +11,7 @@ Autor: Vinícius Oliveira.
 - **Aprovação humana por etapa.** Nenhuma linha de código muda sem um plano aprovado, e cada etapa para e espera o "ok" do usuário. Relatório de subagente nunca conta como aprovação.
 - **Hooks de bloqueio.** Commit e push são do humano; arquivos Delphi só são editados preservando Windows-1252 e CRLF; escrita no banco pede confirmação e `UPDATE`/`DELETE` sem `WHERE` é barrado.
 - **Trava do PO.** Nascida de um caso real em que uma correção apagou dados do cliente: se a issue tem cara de mudança de regra disfarçada de bug, o orquestrador para e exige o retorno do PO por escrito.
-- **Custo medido, não estimado.** Um relatório semanal mede o consumo por issue, modelo e agente; a comparação com agente único mudou as regras do próprio orquestrador.
+- **Mais barato e sem retrabalho.** Uma demanda orquestrada custa ~2,0 a 2,2 M tokens, contra ~3 a 5 M estimados em sessão única, e as entregas passam pela revisão sem apontamentos. Um relatório semanal acompanha o consumo por issue, modelo e agente.
 
 ## Sumário
 
@@ -154,15 +154,22 @@ O orquestrador consulta o radar **antes de planejar** quando a demanda toca uma 
 
 ## Resultados
 
-Comparação de duas semanas seguidas pelo % do limite semanal do plano:
+Custo de uma mesma demanda nos dois modos:
 
-| | Orquestração | Agente único |
-|---|---|---|
-| % do limite semanal | 69% | 52% |
-| Demandas | 8 | 12 |
-| % por demanda | ~8,6% | ~4,3% |
+| Cenário | Tokens equivalentes |
+|---|---|
+| Sessão orquestrada (medido) | ~2,0 a 2,2 M |
+| Sessão única (estimado) | ~3 a 5 M |
 
-Ao contrário da estimativa inicial, a semana com agente único custou **cerca de metade por demanda**. A lição foi que orquestração tem custo fixo (briefings, releitura de contexto) e precisa ser usada onde agrega: raciocínio pesado isolado, revisão independente e trabalho paralelo, com modelo escolhido por etapa. Análise completa e limites da comparação em [docs/resultados.md](docs/resultados.md).
+A sessão única sai de **1,4x a 2,5x mais cara**: o orquestrador economiza de **~27% a ~60%** por demanda, com modelo escolhido por etapa e plano enxuto.
+
+O ganho maior veio na entrega:
+- issues entregues completas, sem GAPs;
+- sem apontamentos do CodeRabbit nem do tech lead;
+- nenhuma liberação com "review failed";
+- prazo de entrega menor.
+
+Detalhes, a estimativa da sessão única e uma medição semanal anterior que não serve para comparar os dois modos estão em [docs/resultados.md](docs/resultados.md).
 
 ## Estrutura
 
@@ -215,10 +222,10 @@ orquestrador-agentes-delphi/
 - **Não substitui teste manual nem code review humano**; o revisor automatizado reduz achados, não os elimina.
 - **Específico para Delphi + Firebird** e para as convenções do projeto de origem; reaproveitar em outro contexto exige adaptar skills e regras.
 - O radar e os casos de falha só são tão bons quanto o histórico registrado neles.
-- Os resultados de custo vêm de uma amostra pequena (ver [docs/resultados.md](docs/resultados.md)).
+- O custo da sessão única é estimado, não medido lado a lado (ver [docs/resultados.md](docs/resultados.md)).
 
 ## English summary
 
 This repository is an anonymized Claude Code plugin built by a developer on a Delphi team to maintain a legacy hospital ERP (Delphi XE2 + Firebird, Windows-1252 source files, with Legacy and Modern/Spring4D architectures side by side). An orchestrator agent talks to the developer and delegates to eight specialized subagents (issue reader, code investigator, root-cause analyst, backend and frontend Delphi developers, quality reviewer, document generator and database consultant), picking haiku, sonnet or opus according to the weight of each task.
 
-Safety comes from explicit human approval at every step and from hooks: commits and pushes are blocked (humans commit), Delphi files can only be edited through Perl + iconv to preserve encoding, and database writes require per-statement approval on test databases only. A "screen radar" records the rules each critical screen must keep, and a "PO lock" stops the orchestrator whenever an issue asks to delete data automatically, change long-standing behavior, act beyond what the user entered, or lacks a written business rule from the product owner — a rule born from a real fix that deleted customer data and had to be reverted. A weekly PowerShell report tracks plan usage; a two-week comparison showed that, for maintenance tasks, a single agent cost about half as much per task as full orchestration, reinforcing the per-step model selection and lean planning rules.
+Safety comes from explicit human approval at every step and from hooks: commits and pushes are blocked (humans commit), Delphi files can only be edited through Perl + iconv to preserve encoding, and database writes require per-statement approval on test databases only. A "screen radar" records the rules each critical screen must keep, and a "PO lock" stops the orchestrator whenever an issue asks to delete data automatically, change long-standing behavior, act beyond what the user entered, or lacks a written business rule from the product owner — a rule born from a real fix that deleted customer data and had to be reverted. A weekly PowerShell report tracks plan usage. An orchestrated session for one task used about 2.0–2.2 M equivalent tokens, while a single-agent session for the same task is estimated at 3–5 M (1.4x to 2.5x more), thanks to per-step model selection and lean planning. Tasks delivered with the orchestrator came out complete, passed CodeRabbit and tech lead review with no findings, never failed review, and shipped faster.

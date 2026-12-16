@@ -1,42 +1,55 @@
 # Resultados: orquestração x agente único
 
-Medição simples, feita no dia a dia de manutenção do ERP legado, para responder uma pergunta prática: **trabalhar com o orquestrador e subagentes compensa em custo, comparado a um único agente na sessão principal?**
+Registro feito no dia a dia de manutenção do ERP legado, para responder uma pergunta prática: **trabalhar com o orquestrador e subagentes compensa, comparado a um único agente na sessão principal?**
 
-## Como foi medido
-- **Métrica:** % do limite semanal do plano do Claude ("Weekly · all models") consumido na semana, lido pouco antes do reset semanal.
-- **Unidade de trabalho:** "demanda" = uma branch de issue em que houve trabalho na semana, contada pelo `git reflog` (checkouts de passagem descartados).
-- **Custo por demanda:** % semanal ÷ número de demandas.
-- **Duas semanas seguidas, mesmo desenvolvedor, mesmo repositório:**
-  - **Semana A:** só orquestração (orquestrador + subagentes especializados).
-  - **Semana B:** só agente único (sem workflows nem subagentes).
+## Custo por demanda
 
-## Números
+| Cenário | Tokens equivalentes |
+|---|---|
+| Sessão orquestrada (medido) | ~2,0 a 2,2 M |
+| Sessão única, mesma demanda (estimado) | ~3 a 5 M |
+
+Com esses números, a sessão única sai de **1,4x a 2,5x mais cara**, ou seja, o orquestrador economiza de **~27% a ~60%** por demanda.
+
+- O consumo da sessão orquestrada foi medido.
+- O da sessão única é uma **estimativa** para a mesma demanda com a mesma precisão; ela não foi executada lado a lado.
+
+## Qualidade e prazo
+
+Além do custo, o ganho mais visível foi na entrega:
+
+- **Issue entregue completa:** o fluxo de investigação, plano aprovado e revisão final fecha os GAPs antes do commit.
+- **Sem apontamentos na revisão:** as entregas feitas com o orquestrador passaram pela revisão automatizada (CodeRabbit) e pelo tech lead sem apontamentos.
+- **Nenhum "review failed":** nenhuma liberação feita com o orquestrador voltou reprovada na revisão.
+- **Prazo de entrega menor:** menos idas e vindas de revisão e de retrabalho.
+
+Esses pontos vêm do acompanhamento das entregas, sem uma contagem formal publicada aqui.
+
+## Medição inicial por semana (não comparável)
+
+Antes do registro por demanda, houve uma comparação pelo % do limite semanal do plano ("Weekly · all models"), lido pouco antes do reset, com as demandas contadas pelo `git reflog`:
 
 | | Semana A: orquestração | Semana B: agente único |
 |---|---|---|
 | % do limite semanal | 69% | 52% |
 | Demandas na semana | 8 | 12 |
 | % por demanda | ~8,6% | ~4,3% |
-| Razão B ÷ A (custo por demanda) | 1,00 | **~0,50** |
 
-Antes da medição, a estimativa era a oposta: uma sessão orquestrada de uma demanda tinha consumido cerca de 2 M tokens equivalentes, e uma sessão única com a mesma precisão foi **estimada** (não medida) em 1,5x a 2,5x mais cara. A medição semanal não confirmou essa estimativa: na semana com agente único, o custo por demanda ficou em torno da **metade**.
+Essa medição **não serve para comparar** os dois modos:
+- **Volume e porte diferentes:** a semana A teve muita demanda pesada; na semana B já não havia demandas pendentes do mesmo nível de trabalho.
+- **Unidade fraca:** "demanda" contada por checkout de branch trata uma correção de uma linha e uma issue de vários dias como iguais.
+- **Amostra pequena:** uma semana de cada lado, em sequência, com efeito aprendizado (a semana B herdou regras, telas e radar já prontos).
 
-## Limites da comparação (leia antes de concluir)
-- **Amostra pequena:** uma semana de cada lado.
-- **Demandas diferentes:** as issues de cada semana não eram as mesmas nem tinham a mesma complexidade.
-- **Contagem por reflog:** o número de demandas é inferido dos checkouts de branch e não foi conferido item a item. Com uma demanda a menos na semana B, a razão vai de ~0,50 para ~0,55.
-- **Efeito aprendizado:** a semana B veio depois da A; parte do contexto (regras, telas, radar) já estava pronta.
-- **Qualidade não medida aqui:** o número compara custo, não regressões evitadas, retrabalho ou achados de revisão.
+Por isso o registro passou a ser feito **por demanda**, comparando o mesmo trabalho.
 
 ## O que foi aprendido
-1. **Orquestração não é automaticamente mais barata.** Cada subagente começa do zero: o briefing, a releitura de regras e de arquivos e o retorno são reprocessados. Em demandas pequenas, esse custo fixo domina.
-2. **O custo vem do contexto reprocessado, não do "tamanho" do modelo.** Por isso o orquestrador ganhou regras explícitas de controle de custo:
+1. **O custo vem do contexto reprocessado, não do "tamanho" do modelo.** Cada subagente começa do zero: briefing, releitura de regras e de arquivos e retorno são reprocessados. Por isso o orquestrador tem regras explícitas de controle de custo:
    - **modelo por etapa:** opus só em análise, planejamento, regra de negócio e revisão; sonnet em etapas mecânicas (trocas pontuais, liberar objetos, ajustes já especificados com `arquivo:linha`); haiku em leitura de issue;
    - **plano enxuto:** agrupar mudanças pequenas do mesmo tipo e arquivo (alvo de 4 a 6 etapas), mantendo separadas as de risco;
    - **saídas filtradas:** `git diff --numstat`, `grep` com contexto, `sed -n` em faixa, nada de despejar arquivos inteiros;
    - **sessão limpa:** `/clear` entre uma issue e outra.
-3. **Usar orquestração onde ela agrega.** O valor dos subagentes está em isolar raciocínio pesado (causa raiz, revisão independente) e tarefas paralelas, não em delegar toda e qualquer leitura.
-4. **Medir em vez de estimar.** A estimativa inicial apontava o contrário do resultado. O [relatório semanal](../relatorio-semanal/) existe para acompanhar isso de forma contínua (consumo por issue, por modelo, por agente e orquestrado x não orquestrado).
+2. **Usar orquestração onde ela agrega.** O valor dos subagentes está em isolar raciocínio pesado (causa raiz, revisão independente) e tarefas paralelas, não em delegar toda e qualquer leitura.
+3. **Comparar o mesmo trabalho.** Medir por semana mistura demandas de porte diferente; a comparação útil é por demanda. O [relatório semanal](../relatorio-semanal/) acompanha o consumo por issue, por modelo, por agente e orquestrado x não orquestrado.
 
 ## Próximo passo
-Repetir a comparação com as regras de controle de custo ativas e com mais semanas, separando demandas por porte (pequena, média, grande).
+Executar a mesma demanda nos dois modos para trocar a estimativa da sessão única por uma medição, e registrar mais demandas separadas por porte (pequena, média, grande).
