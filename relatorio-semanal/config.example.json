@@ -1,0 +1,30 @@
+{
+  "pastaProjetos": "<home-do-usuario>\\.claude\\projects",
+  "projetosIncluir": [],
+  "pastaHistoricoUso": "<home-do-usuario>\\.claude\\uso-claude\\historico",
+  "arquivoUsoAtual": "<home-do-usuario>\\.claude\\uso-claude\\usage.json",
+  "pastaSaida": "<pasta-do-orquestrador>\\relatorios",
+  "regexIssue": "ISSUE-\\d+",
+  "prefixoAgenteOrquestrado": "orquestrador-delphi:",
+  "pesosTokens": {
+    "input": 1.0,
+    "output": 5.0,
+    "cacheWrite": 1.25,
+    "cacheRead": 0.1
+  },
+  "pesosModelo": {
+    "opus": 1.0,
+    "fable": 1.0,
+    "sonnet": 0.6,
+    "haiku": 0.2,
+    "outro": 1.0
+  },
+  "jira": {
+    "email": "<seu-email-do-jira>",
+    "variavelToken": "JIRA_API_TOKEN",
+    "statusInicioDev": ["Doing"],
+    "statusFimDev": ["Code Review"],
+    "statusFimCiclo": ["Done Test"],
+    "palavrasRFLegado": ["legado", "master", "ja existente", "ja existia", "nao esta relacionad"]
+  }
+}

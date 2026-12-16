@@ -1,0 +1,20 @@
+# Configuração local do relatório semanal (copie de config.example.json)
+relatorio-semanal/config.json
+
+# Saídas geradas
+relatorios/
+*.html
+!docs/**/*.html
+
+# Planejamentos de trabalho real (ficam no repositório do projeto, não aqui)
+planejamento-*.md
+
+# Radar real de telas (pode conter regras e históricos internos)
+radar/*/
+!radar/exemplo/
+
+# Segredos e temporários
+*.pwd
+*.env
+.claude/settings.local.json
+*.tmp

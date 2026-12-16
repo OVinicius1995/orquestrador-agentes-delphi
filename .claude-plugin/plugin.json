@@ -1,0 +1,6 @@
+{
+  "name": "orquestrador-delphi",
+  "description": "Orquestrador + agentes especialistas Delphi (backend/frontend), documentos e validacao para manutencao de ERP legado",
+  "version": "0.1.0",
+  "author": { "name": "Vinícius Oliveira" }
+}
